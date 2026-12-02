@@ -1,9 +1,13 @@
-// Segnaposto: l'app vera è costruita dal thread Frontend.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App";
+import { initTelegram } from "./lib/telegram";
+
+initTelegram();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <h1>DuoPick AI</h1>
+    <App />
   </StrictMode>,
 );

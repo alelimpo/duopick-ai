@@ -47,6 +47,19 @@ Su GitHub (Settings → Secrets and variables → Actions):
 - Secrets: `CLOUDFLARE_API_TOKEN` (Workers Scripts, D1, Workers KV, Pages: Edit), `CLOUDFLARE_ACCOUNT_ID`
 - Variables: `API_URL` = URL del Worker (es. `https://duopick-api.<subdomain>.workers.dev`)
 
+### Bot Telegram
+
+1. Su @BotFather: crea la Mini App (`/newapp`) puntando all'URL Pages, poi attiva `/setinline` e `/setinlinefeedback` al 100%: il bonus condivisione `+1` viene accreditato su `chosen_inline_result`.
+2. Registra il webhook con lo stesso `TELEGRAM_WEBHOOK_SECRET` impostato nel Worker:
+
+```bash
+curl -s "https://api.telegram.org/bot$BOT_TOKEN/setWebhook" \
+  -H 'content-type: application/json' \
+  -d '{"url":"https://duopick-api.<subdomain>.workers.dev/webhook",
+       "secret_token":"'"$TELEGRAM_WEBHOOK_SECRET"'",
+       "allowed_updates":["message","pre_checkout_query","inline_query","chosen_inline_result"]}'
+```
+
 Dopo il primo deploy aggiorna `WEB_ORIGIN` in `wrangler.toml` con l'URL Pages reale e imposta la Mini App URL in @BotFather.
 
 Ogni push su `main` esegue CI, applica le migration D1, deploya il Worker e poi il frontend su Pages.

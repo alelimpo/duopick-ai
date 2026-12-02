@@ -56,6 +56,12 @@ const it = {
   retry: "Riprova",
   cachedNote: "Risultato recente dalla cache",
   devBanner: "Modalità demo: dati simulati",
+  start: "Inizia",
+  onboarding: [
+    { title: "Due scelte, zero dubbi", text: "Per ogni prodotto ti mostriamo solo il miglior nuovo e il miglior usato, con un verdetto chiaro." },
+    { title: "Poche domande, scelta su misura", text: "Al massimo 4 domande rapide su budget e uso: tocchi una risposta e vai avanti." },
+    { title: "3 ricerche gratis al giorno", text: "Condividi un risultato per averne una in più, oppure ricarica con Telegram Stars." },
+  ],
   notAProduct: "Non sembra un prodotto: prova a descrivere cosa vuoi comprare.",
   rateLimited: "Troppe richieste, riprova tra poco.",
   upstreamError: "Servizio momentaneamente non disponibile. La ricerca non ti è stata scalata.",
@@ -123,6 +129,12 @@ const en: Dict = {
   retry: "Retry",
   cachedNote: "Recent result from cache",
   devBanner: "Demo mode: simulated data",
+  start: "Get started",
+  onboarding: [
+    { title: "Two picks, zero doubts", text: "For any product we show only the best new and the best used, with a clear verdict." },
+    { title: "A few questions, a tailored pick", text: "At most 4 quick questions about budget and use: tap an answer and move on." },
+    { title: "3 free searches a day", text: "Share a result to get one more, or top up with Telegram Stars." },
+  ],
   notAProduct: "That doesn't look like a product. Try describing what you want to buy.",
   rateLimited: "Too many requests, try again shortly.",
   upstreamError: "Service temporarily unavailable. The search was not deducted.",
@@ -134,6 +146,12 @@ const en: Dict = {
 
 const es: Dict = {
   ...en,
+  start: "Empezar",
+  onboarding: [
+    { title: "Dos opciones, cero dudas", text: "Para cada producto te mostramos solo el mejor nuevo y el mejor usado, con un veredicto claro." },
+    { title: "Pocas preguntas, elección a medida", text: "Como mucho 4 preguntas rápidas sobre presupuesto y uso: toca una respuesta y sigue." },
+    { title: "3 búsquedas gratis al día", text: "Comparte un resultado para tener una más, o recarga con Telegram Stars." },
+  ],
   tagline: "Dos opciones. Cero dudas.",
   searchTitle: "¿Qué quieres comprar?",
   searchSubtitle: "Solo 2 resultados: el mejor nuevo y el mejor de segunda mano.",
@@ -171,6 +189,12 @@ const es: Dict = {
 
 const fr: Dict = {
   ...en,
+  start: "Commencer",
+  onboarding: [
+    { title: "Deux choix, zéro doute", text: "Pour chaque produit, seulement le meilleur neuf et la meilleure occasion, avec un verdict clair." },
+    { title: "Quelques questions, un choix sur mesure", text: "Au plus 4 questions rapides sur le budget et l'usage : touche une réponse et continue." },
+    { title: "3 recherches gratuites par jour", text: "Partage un résultat pour en gagner une, ou recharge avec Telegram Stars." },
+  ],
   tagline: "Deux choix. Zéro doute.",
   searchTitle: "Que veux-tu acheter ?",
   searchSubtitle: "Seulement 2 résultats : le meilleur neuf et le meilleur d'occasion.",
@@ -208,6 +232,12 @@ const fr: Dict = {
 
 const de: Dict = {
   ...en,
+  start: "Los geht's",
+  onboarding: [
+    { title: "Zwei Tipps, null Zweifel", text: "Für jedes Produkt zeigen wir nur das beste Neue und das beste Gebrauchte, mit klarem Fazit." },
+    { title: "Wenige Fragen, passende Wahl", text: "Höchstens 4 kurze Fragen zu Budget und Nutzung: Antwort antippen und weiter." },
+    { title: "3 Gratis-Suchen pro Tag", text: "Teile ein Ergebnis für eine zusätzliche Suche oder lade mit Telegram Stars auf." },
+  ],
   tagline: "Zwei Tipps. Null Zweifel.",
   searchTitle: "Was möchtest du kaufen?",
   searchSubtitle: "Nur 2 Ergebnisse: das beste Neue und das beste Gebrauchte.",
@@ -245,6 +275,12 @@ const de: Dict = {
 
 const pt: Dict = {
   ...en,
+  start: "Começar",
+  onboarding: [
+    { title: "Duas escolhas, zero dúvidas", text: "Para cada produto mostramos só o melhor novo e o melhor usado, com um veredito claro." },
+    { title: "Poucas perguntas, escolha sob medida", text: "No máximo 4 perguntas rápidas sobre orçamento e uso: toque uma resposta e siga." },
+    { title: "3 buscas grátis por dia", text: "Compartilhe um resultado para ganhar mais uma, ou recarregue com Telegram Stars." },
+  ],
   tagline: "Duas escolhas. Zero dúvidas.",
   searchTitle: "O que você quer comprar?",
   searchSubtitle: "Só 2 resultados: o melhor novo e o melhor usado.",

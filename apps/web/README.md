@@ -15,6 +15,7 @@ Variabili (`.env.example`): `VITE_API_URL`, `VITE_USE_MOCKS`, `VITE_BOT_USERNAME
 
 ## Flusso
 
+0. Primo avvio: intro di 3 schermate con "Salta" (`screens/OnboardingScreen.tsx`), ricordata in localStorage e Telegram CloudStorage.
 1. Avvio: `initTelegram()` (ready, expand, colori header). Locale provvisorio da localStorage o `language_code`; poi `GET /me` restituisce locale definitivo e crediti.
 2. Ricerca → `POST /analyze-query` → 0-4 domande (una per schermata; scelta singola avanza da sola, multipla con MainButton "Avanti"; "Salta" invia `[]`).
 3. `POST /recommend` → esattamente due card (Nuovo, Usato) + verdetto AI + link marketplace locali.

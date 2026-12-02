@@ -1,0 +1,25 @@
+{
+  "name": "@duopick/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply duopick-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply duopick-db --remote"
+  },
+  "dependencies": {
+    "@duopick/shared": "workspace:*",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.170.0"
+  }
+}

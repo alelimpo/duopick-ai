@@ -14,6 +14,10 @@ import type { AppEnv } from "./env";
 import { requireTelegramAuth } from "./middleware/auth";
 import { getCreditsState } from "./lib/credits";
 import { updateUserLocale, upsertTelegramUser } from "./lib/users";
+import { ApiException } from "./lib/errors";
+import { paymentRoutes } from "./routes/payments";
+import { searchRoutes } from "./routes/search";
+import { webhookRoutes } from "./routes/webhook";
 
 const app = new Hono<AppEnv>();
 
@@ -22,6 +26,17 @@ app.use("*", async (c, next) => {
   if (c.env.ENVIRONMENT !== "production") origins.push("http://localhost:5173");
   return cors({ origin: origins, allowHeaders: ["Authorization", "Content-Type"], maxAge: 86400 })(c, next);
 });
+
+app.onError((err, c) => {
+  if (err instanceof ApiException) {
+    return c.json({ error: err.code, message: err.message, ...(err.credits ? { credits: err.credits } : {}) }, err.status);
+  }
+  console.error("unhandled", err);
+  return c.json({ error: "internal", message: "Internal error" }, 500);
+});
+
+// Webhook Telegram: autenticato con X-Telegram-Bot-Api-Secret-Token, non con initData.
+app.route("/", webhookRoutes);
 
 app.get("/health", (c) => c.json({ ok: true, env: c.env.ENVIRONMENT }));
 
@@ -55,6 +70,9 @@ authed.patch("/me/locale", async (c) => {
   await updateUserLocale(c.env.DB, user.id, locale);
   return c.json({ locale });
 });
+
+authed.route("/", searchRoutes);
+authed.route("/", paymentRoutes);
 
 app.route("/", authed);
 

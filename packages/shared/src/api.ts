@@ -54,6 +54,8 @@ export interface AnalyzeQueryResponse {
   searchId: string;
   normalizedQuery: string;
   questions: Question[]; // 0..4 (MAX_QUESTIONS)
+  category?: string; // es. "smartphone", "aspirapolvere"
+  credits?: CreditsState; // stato crediti (per mostrare il paywall prima delle domande)
 }
 
 /* ---------- Fase 2: 1 Nuovo + 1 Usato ---------- */
@@ -72,6 +74,7 @@ export interface Price {
 export interface MarketplaceLink {
   name: string; // "Subito", "Vinted", "Wallapop", "eBay", ...
   url: string;
+  affiliate?: boolean; // true se il link contiene un tag di affiliazione (obbligo di disclosure in UI)
 }
 
 export interface ProductPick {
@@ -86,6 +89,10 @@ export interface ProductPick {
   url?: string; // link principale (eventualmente affiliato)
   source: "ebay" | "ai" | "grounding";
   marketplaceLinks: MarketplaceLink[]; // ricerche pre-filtrate su marketplace locali
+  /** Range di prezzo stimato/equo (nuovo: street price; usato: prezzo giusto da pagare). */
+  priceRange?: { min: number; max: number; currency: Currency | string };
+  /** Solo usato: 2-4 cose da controllare prima di comprare. */
+  checklist?: string[];
 }
 
 export interface RecommendResponse {
@@ -94,6 +101,8 @@ export interface RecommendResponse {
   usedPick: ProductPick;
   verdict: string; // breve verdetto comparativo AI
   cached: boolean;
+  liveData?: boolean; // true se usato Google Search Grounding (prezzi live)
+  sources?: { title?: string; url: string }[]; // fonti web del grounding (da mostrare se presenti)
   credits: CreditsState;
 }
 
@@ -102,6 +111,19 @@ export interface RecommendResponse {
 /** POST /share-bonus — chiamato dopo switchInlineQuery riuscito */
 export interface ShareBonusRequest {
   searchId: string;
+}
+
+/**
+ * Risposta di POST /share-bonus. Il frontend chiama poi
+ * WebApp.switchInlineQuery(inlineQuery, ["users","groups","channels"]) — inlineQuery = "r_<searchId>".
+ * Il +1 viene accreditato lato server quando Telegram conferma l'invio
+ * (update chosen_inline_result), quindi non è falsificabile dal client:
+ * il frontend aggiorna i crediti con GET /me al ritorno in app.
+ */
+export interface ShareBonusResponse {
+  credits: CreditsState;
+  inlineQuery: string; // "r_<searchId>"
+  bonusAvailable: boolean;
 }
 
 /* ---------- Pagamenti Telegram Stars ---------- */

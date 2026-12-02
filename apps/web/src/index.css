@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Colori mappati sulle variabili CSS che telegram-web-app.js imposta su <html> */
+@theme {
+  --color-bg: var(--tg-theme-bg-color, #ffffff);
+  --color-bg2: var(--tg-theme-secondary-bg-color, #f1f2f6);
+  --color-section: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --color-text: var(--tg-theme-text-color, #0f0f0f);
+  --color-hint: var(--tg-theme-hint-color, #8e8e93);
+  --color-subtitle: var(--tg-theme-subtitle-text-color, var(--tg-theme-hint-color, #8e8e93));
+  --color-link: var(--tg-theme-link-color, #2481cc);
+  --color-accent: var(--tg-theme-accent-text-color, var(--tg-theme-button-color, #2481cc));
+  --color-button: var(--tg-theme-button-color, #2481cc);
+  --color-button-text: var(--tg-theme-button-text-color, #ffffff);
+  --color-destructive: var(--tg-theme-destructive-text-color, #e53935);
+  --color-separator: var(--tg-theme-section-separator-color, rgba(0, 0, 0, 0.08));
+  --color-new: #2aabee;
+  --color-used: #34c759;
+  --color-star: #f5b301;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Fallback dark fuori da Telegram */
+html.dark:not(.tg) {
+  --tg-theme-bg-color: #17212b;
+  --tg-theme-secondary-bg-color: #0e1621;
+  --tg-theme-text-color: #f5f5f5;
+  --tg-theme-hint-color: #708499;
+  --tg-theme-button-color: #5288c1;
+  --tg-theme-link-color: #6ab3f3;
+  --tg-theme-section-separator-color: rgba(255, 255, 255, 0.08);
+}
+
+html, body, #root {
+  min-height: 100%;
+  background: var(--color-bg2);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  padding-top: var(--tg-content-safe-area-inset-top, 0px);
+  padding-bottom: var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom));
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up { animation: fade-up 0.28s ease-out both; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-bg2) 25%, var(--color-separator) 50%, var(--color-bg2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+.pressable { transition: transform 0.12s ease, opacity 0.12s ease; }
+.pressable:active { transform: scale(0.97); opacity: 0.85; }

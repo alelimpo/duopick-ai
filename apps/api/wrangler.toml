@@ -17,9 +17,16 @@ WEB_ORIGIN = "https://duopick.pages.dev"
 # Validità massima di initData in secondi (24h).
 INIT_DATA_MAX_AGE_SEC = "86400"
 ENVIRONMENT = "production"
-# Modelli Gemini usati dall'aiRouter (economico / bilanciato)
-GEMINI_MODEL_LITE = "gemini-2.5-flash-lite"
-GEMINI_MODEL_FLASH = "gemini-2.5-flash"
+# Modelli Gemini usati dall'aiRouter (economico / bilanciato).
+# I 2.5 sono riservati a chi li usava già: per progetti nuovi Google indica 3.5 Flash-Lite e 3.8 Flash.
+GEMINI_MODEL_LITE = "gemini-3.5-flash-lite"
+GEMINI_MODEL_FLASH = "gemini-3.8-flash"
+# Variabili opzionali (decommentare per usarle):
+# GEMINI_MODEL_FALLBACKS = "gemini-3.1-flash-lite,gemini-3.6-flash"  # modelli di riserva in caso di rate limit
+# AI_DAILY_BUDGET_USD = "5"                                           # tetto di spesa AI giornaliero
+# BOT_USERNAME = "DuoPickBot"                                         # senza @
+# MINI_APP_SHORT_NAME = "app"                                         # short name della Mini App su @BotFather
+# AMAZON_TAGS = '{"IT":"tuotag-21"}'                                  # tag affiliazione Amazon per paese
 
 # Database principale: utenti, crediti giornalieri, pagamenti, log costi AI
 [[d1_databases]]

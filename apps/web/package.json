@@ -1,24 +1,27 @@
 {
   "name": "@duopick/web",
-  "version": "0.1.0",
   "private": true,
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@duopick/shared": "workspace:*",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "@twa-dev/sdk": "^8.0.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@duopick/shared": "workspace:*"
   },
   "devDependencies": {
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
+    "tailwindcss": "^4.0.0",
     "typescript": "^5.9.3",
     "vite": "^8.0.0",
     "vitest": "^4.0.0"

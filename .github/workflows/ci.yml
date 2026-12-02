@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Build web
+        run: pnpm --filter @duopick/web build
+      - name: Validate Worker bundle
+        run: pnpm --filter @duopick/api exec wrangler deploy --dry-run --outdir dist
+      - name: Validate D1 migrations
+        working-directory: apps/api
+        run: pnpm exec wrangler d1 migrations apply duopick-db --local

@@ -1,0 +1,14 @@
+{
+  "name": "duopick",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "pnpm --filter @duopick/api dev",
+    "dev:web": "pnpm --filter @duopick/web dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "db:migrate:local": "pnpm --filter @duopick/api db:migrate:local"
+  }
+}

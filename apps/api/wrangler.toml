@@ -1,0 +1,55 @@
+# DuoPick AI — backend Worker (Hono)
+# Gli ID di D1/KV qui sotto sono segnaposto: vanno sostituiti con quelli reali
+# dopo `wrangler d1 create` / `wrangler kv namespace create` (vedi README).
+
+name = "duopick-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[observability]
+enabled = true
+
+[vars]
+# Origine del frontend Cloudflare Pages (CORS). Aggiornare con il dominio reale.
+WEB_ORIGIN = "https://duopick.pages.dev"
+# Validità massima di initData in secondi (24h).
+INIT_DATA_MAX_AGE_SEC = "86400"
+ENVIRONMENT = "production"
+# Modelli Gemini usati dall'aiRouter (economico / bilanciato).
+# I 2.5 sono riservati a chi li usava già: per progetti nuovi Google indica 3.5 Flash-Lite e 3.8 Flash.
+GEMINI_MODEL_LITE = "gemini-3.5-flash-lite"
+GEMINI_MODEL_FLASH = "gemini-3.8-flash"
+# Variabili opzionali (decommentare per usarle):
+# GEMINI_MODEL_FALLBACKS = "gemini-3.1-flash-lite,gemini-3.6-flash"  # modelli di riserva in caso di rate limit
+# AI_DAILY_BUDGET_USD = "5"                                           # tetto di spesa AI giornaliero
+# BOT_USERNAME = "DuoPickBot"                                         # senza @
+# MINI_APP_SHORT_NAME = "app"                                         # short name della Mini App su @BotFather
+# AMAZON_TAGS = '{"IT":"tuotag-21"}'                                  # tag affiliazione Amazon per paese
+
+# Database principale: utenti, crediti giornalieri, pagamenti, log costi AI
+[[d1_databases]]
+binding = "DB"
+database_name = "duopick-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Cache risultati AI (TTL 6-12h)
+[[kv_namespaces]]
+binding = "CACHE"
+id = "00000000000000000000000000000000"
+
+# Sessioni di ricerca (stato tra /analyze-query e /recommend)
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "00000000000000000000000000000001"
+
+# Secret (NON in questo file). Impostarli con `wrangler secret put <NOME>`:
+#   BOT_TOKEN                token del bot da @BotFather
+#   TELEGRAM_WEBHOOK_SECRET  stringa casuale, verificata nell'header X-Telegram-Bot-Api-Secret-Token
+#   GEMINI_API_KEY           Google AI Studio
+#   EBAY_CLIENT_ID           eBay Developer (Browse API)
+#   EBAY_CLIENT_SECRET
+#   EBAY_CAMPAIGN_ID         (opzionale) eBay Partner Network per link affiliati
+# In locale vanno in apps/api/.dev.vars (vedi .dev.vars.example).

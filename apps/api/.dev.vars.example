@@ -1,0 +1,9 @@
+BOT_TOKEN=123456:ABC-replace-me
+TELEGRAM_WEBHOOK_SECRET=replace-with-random-string
+GEMINI_API_KEY=replace-me
+EBAY_CLIENT_ID=replace-me
+EBAY_CLIENT_SECRET=replace-me
+EBAY_CAMPAIGN_ID=
+ENVIRONMENT=development
+# Solo in locale: accetta initData non firmato per provare l'app fuori da Telegram
+DEV_BYPASS_AUTH=1

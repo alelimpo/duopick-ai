@@ -5,7 +5,7 @@ name: Deploy
 # Secrets del repo (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN     Account: Workers Scripts, Workers KV Storage, D1, Cloudflare Pages → Edit
 #   CLOUDFLARE_ACCOUNT_ID
-#   BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, GEMINI_API_KEY,
+#   BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET (opz.: se manca è derivato da BOT_TOKEN), GEMINI_API_KEY,
 #   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, EBAY_CAMPAIGN_ID (opz.)
 #     → copiati nei secret del Worker a ogni deploy (solo quelli valorizzati).
 # Variables opzionali:
@@ -73,6 +73,15 @@ jobs:
           if [ -z "$sub" ] || [ "$sub" = "null" ]; then echo "::error::Progetto Pages non trovato"; exit 1; fi
           echo "web_url=https://$sub" >> "$GITHUB_OUTPUT"
           echo "Frontend: https://$sub"
+
+      - name: Derive webhook secret if missing
+        run: |
+          if [ -z "$TELEGRAM_WEBHOOK_SECRET" ] && [ -n "$BOT_TOKEN" ]; then
+            s=$(printf 'duopick-webhook:%s' "$BOT_TOKEN" | sha256sum | cut -c1-48)
+            echo "::add-mask::$s"
+            echo "TELEGRAM_WEBHOOK_SECRET=$s" >> "$GITHUB_ENV"
+            echo "TELEGRAM_WEBHOOK_SECRET derivato da BOT_TOKEN"
+          fi
 
       - name: Resolve bot username
         id: bot

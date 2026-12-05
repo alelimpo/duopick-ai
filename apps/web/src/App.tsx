@@ -13,6 +13,8 @@ import { SearchScreen } from "./screens/SearchScreen";
 import { LoadingScreen } from "./screens/LoadingScreen";
 import { QuestionsScreen } from "./screens/QuestionsScreen";
 import { ResultScreen } from "./screens/ResultScreen";
+import { OnboardingScreen } from "./screens/OnboardingScreen";
+import { markOnboardingSeen, seenInCloud, shouldShowOnboarding } from "./lib/onboarding";
 
 type Screen =
   | { name: "search" }
@@ -30,6 +32,7 @@ export default function App() {
   const [sheet, setSheet] = useState<null | "settings" | "credits" | "paywall">(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  const [onboarding, setOnboarding] = useState(shouldShowOnboarding);
   const d = DICTS[locale.lang] ?? DICTS.en;
 
   const flash = useCallback((msg: string) => {
@@ -62,6 +65,16 @@ export default function App() {
       if (tgActive) tg.offEvent("activated", refreshMe);
     };
   }, [refreshMe]);
+
+  useEffect(() => {
+    // intro già vista su un altro dispositivo Telegram: non mostrarla di nuovo
+    if (onboarding) seenInCloud().then((seen) => seen && finishOnboarding());
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const finishOnboarding = () => {
+    markOnboardingSeen();
+    setOnboarding(false);
+  };
 
   useEffect(() => {
     document.documentElement.lang = locale.lang;
@@ -170,6 +183,13 @@ export default function App() {
   };
 
   const home = () => setScreen({ name: "search" });
+
+  if (onboarding)
+    return (
+      <I18nProvider lang={locale.lang}>
+        <OnboardingScreen onDone={finishOnboarding} />
+      </I18nProvider>
+    );
 
   return (
     <I18nProvider lang={locale.lang}>

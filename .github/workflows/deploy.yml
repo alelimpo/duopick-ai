@@ -1,11 +1,17 @@
 name: Deploy
 
 # Deploy automatico su push a main (dopo i controlli CI), o manuale.
-# Secrets richiesti nel repo (Settings → Secrets and variables → Actions):
-#   CLOUDFLARE_API_TOKEN   permessi: Workers Scripts Edit, D1 Edit, Workers KV Edit, Pages Edit
+#
+# Secrets del repo (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN     Account: Workers Scripts, Workers KV Storage, D1, Cloudflare Pages → Edit
 #   CLOUDFLARE_ACCOUNT_ID
-# Variables (stessa pagina, tab Variables):
-#   API_URL                es. https://duopick-api.<subdomain>.workers.dev (usata dal frontend)
+#   BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, GEMINI_API_KEY,
+#   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET, EBAY_CAMPAIGN_ID (opz.)
+#     → copiati nei secret del Worker a ogni deploy (solo quelli valorizzati).
+# Variables opzionali:
+#   API_URL                  override dell'URL del Worker usato dal frontend
+#
+# Primo setup: eseguire una volta "Bootstrap Cloudflare" e mettere gli ID in apps/api/wrangler.toml.
 
 on:
   push:
@@ -16,6 +22,9 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  PAGES_PROJECT: duopick
+
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
@@ -24,9 +33,18 @@ jobs:
     needs: ci
     runs-on: ubuntu-latest
     environment: production
+    outputs:
+      api_url: ${{ steps.deploy.outputs.api_url }}
+      web_url: ${{ steps.pages.outputs.web_url }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+      TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+      EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+      EBAY_CAMPAIGN_ID: ${{ secrets.EBAY_CAMPAIGN_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -35,12 +53,72 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+
+      - name: Check prerequisites
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Mancano i secret CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID"; exit 1
+          fi
+          if grep -qE '"0{8}-0{4}-|"0{20}' apps/api/wrangler.toml; then
+            echo "::error::wrangler.toml contiene ancora ID segnaposto: esegui il workflow 'Bootstrap Cloudflare' e copia gli ID"; exit 1
+          fi
+
+      - name: Ensure Pages project and get its URL
+        id: pages
+        run: |
+          WR="$PWD/apps/api/node_modules/.bin/wrangler"
+          (cd /tmp && "$WR" pages project create "$PAGES_PROJECT" --production-branch main) || true
+          sub=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PAGES_PROJECT" | jq -r '.result.subdomain')
+          if [ -z "$sub" ] || [ "$sub" = "null" ]; then echo "::error::Progetto Pages non trovato"; exit 1; fi
+          echo "web_url=https://$sub" >> "$GITHUB_OUTPUT"
+          echo "Frontend: https://$sub"
+
+      - name: Resolve bot username
+        id: bot
+        run: |
+          if [ -n "$BOT_TOKEN" ]; then
+            u=$(curl -sS "https://api.telegram.org/bot$BOT_TOKEN/getMe" | jq -r '.result.username // empty')
+            echo "username=$u" >> "$GITHUB_OUTPUT"
+            echo "Bot: @$u"
+          fi
+
       - name: Apply D1 migrations
         working-directory: apps/api
         run: pnpm exec wrangler d1 migrations apply duopick-db --remote
+
       - name: Deploy Worker
+        id: deploy
         working-directory: apps/api
-        run: pnpm exec wrangler deploy
+        env:
+          WEB_URL: ${{ steps.pages.outputs.web_url }}
+          BOT_USERNAME: ${{ steps.bot.outputs.username }}
+        run: |
+          args=(--var "WEB_ORIGIN:$WEB_URL")
+          [ -n "$BOT_USERNAME" ] && args+=(--var "BOT_USERNAME:$BOT_USERNAME")
+          pnpm exec wrangler deploy "${args[@]}" | tee /tmp/deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          echo "api_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Worker: $url"
+
+      - name: Sync Worker secrets
+        working-directory: apps/api
+        run: |
+          umask 077
+          jq -n 'env | with_entries(select(.key | IN("BOT_TOKEN","TELEGRAM_WEBHOOK_SECRET","GEMINI_API_KEY","EBAY_CLIENT_ID","EBAY_CLIENT_SECRET","EBAY_CAMPAIGN_ID")) | select(.value != ""))' > /tmp/secrets.json
+          echo "Secret da caricare: $(jq -r 'keys | join(", ")' /tmp/secrets.json)"
+          if [ "$(jq 'length' /tmp/secrets.json)" -gt 0 ]; then pnpm exec wrangler secret bulk /tmp/secrets.json; fi
+          rm -f /tmp/secrets.json
+
+      - name: Register Telegram webhook
+        if: env.BOT_TOKEN != '' && env.TELEGRAM_WEBHOOK_SECRET != ''
+        env:
+          API_URL: ${{ steps.deploy.outputs.api_url }}
+        run: |
+          [ -n "$API_URL" ] || { echo "::warning::URL del Worker non trovato, webhook non registrato"; exit 0; }
+          jq -n --arg url "$API_URL/webhook" --arg s "$TELEGRAM_WEBHOOK_SECRET" \
+            '{url:$url, secret_token:$s, allowed_updates:["message","pre_checkout_query","inline_query","chosen_inline_result"], drop_pending_updates:false}' \
+            | curl -sS -H 'Content-Type: application/json' -d @- "https://api.telegram.org/bot$BOT_TOKEN/setWebhook" | jq -c '{ok, description}'
 
   web:
     needs: api
@@ -49,6 +127,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -60,10 +139,14 @@ jobs:
       - name: Build
         run: pnpm --filter @duopick/web build
         env:
-          VITE_API_URL: ${{ vars.API_URL }}
-      - name: Ensure Pages project exists
-        working-directory: apps/api
-        run: pnpm exec wrangler pages project create duopick --production-branch main || true
+          VITE_API_URL: ${{ vars.API_URL || needs.api.outputs.api_url }}
       - name: Deploy to Cloudflare Pages
         working-directory: apps/api
-        run: pnpm exec wrangler pages deploy ../web/dist --project-name duopick --branch main
+        run: pnpm exec wrangler pages deploy ../web/dist --project-name "$PAGES_PROJECT" --branch main
+      - name: Set bot menu button to the Mini App
+        if: env.BOT_TOKEN != ''
+        env:
+          WEB_URL: ${{ needs.api.outputs.web_url }}
+        run: |
+          jq -n --arg url "$WEB_URL" '{menu_button:{type:"web_app", text:"DuoPick", web_app:{url:$url}}}' \
+            | curl -sS -H 'Content-Type: application/json' -d @- "https://api.telegram.org/bot$BOT_TOKEN/setChatMenuButton" | jq -c '{ok, description}'

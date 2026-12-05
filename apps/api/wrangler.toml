@@ -1,6 +1,5 @@
 # DuoPick AI — backend Worker (Hono)
-# Gli ID di D1/KV qui sotto sono segnaposto: vanno sostituiti con quelli reali
-# dopo `wrangler d1 create` / `wrangler kv namespace create` (vedi README).
+# Gli ID di D1/KV sono quelli creati dal workflow "Bootstrap Cloudflare" (vedi README).
 
 name = "duopick-api"
 main = "src/index.ts"
@@ -32,18 +31,18 @@ GEMINI_MODEL_FLASH = "gemini-3.8-flash"
 [[d1_databases]]
 binding = "DB"
 database_name = "duopick-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "5c3cb242-b0f3-4016-a7a6-442706e835c2"
 migrations_dir = "migrations"
 
 # Cache risultati AI (TTL 6-12h)
 [[kv_namespaces]]
 binding = "CACHE"
-id = "00000000000000000000000000000000"
+id = "8a2ea56dd1d84f7984512dfa182f13fd"
 
 # Sessioni di ricerca (stato tra /analyze-query e /recommend)
 [[kv_namespaces]]
 binding = "SESSIONS"
-id = "00000000000000000000000000000001"
+id = "d6c365ebd76649c59a27c1a9d746f50e"
 
 # Secret (NON in questo file). Impostarli con `wrangler secret put <NOME>`:
 #   BOT_TOKEN                token del bot da @BotFather
